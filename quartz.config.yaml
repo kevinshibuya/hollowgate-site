@@ -1,0 +1,8 @@
+extends: default
+configuration:
+  pageTitle: Hollowgate
+  analytics: null
+  baseUrl: hollowgate-vault.pages.dev
+plugins:
+  - source: ./plugins/hollowgate-ui
+    enabled: true

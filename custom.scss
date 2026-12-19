@@ -1,0 +1,48 @@
+@use "./variables.scss" as *;
+
+// Hollowgate site styles. Copied over quartz/styles/custom.scss at build. This file sits outside
+// Quartz's cascade layers, so these rules win over the canvas plugin's.
+
+// Canvas cards: larger body text and titles than the plugin's 0.9rem.
+.canvas-node-content {
+  font-size: 1.08rem;
+  line-height: 1.45;
+}
+
+.canvas-node-content h1 {
+  font-size: 2.1rem;
+}
+.canvas-node-content h2 {
+  font-size: 1.7rem;
+}
+.canvas-node-content h3 {
+  font-size: 1.45rem;
+}
+
+.canvas-node-file .canvas-file-label,
+.canvas-node-link .canvas-link-label {
+  font-size: 1.05rem;
+}
+
+.canvas-edge-label {
+  font-size: 1rem;
+}
+
+// Group (frame) titles keep a readable size on screen at every zoom. The hollowgate-ui plugin puts
+// the viewport's zoom in --hg-zoom, and a label drawn at 22px / zoom shows as 22px on screen.
+// Zoomed in, the max() keeps it from shrinking below its size at zoom 1.
+.canvas-node-group .canvas-group-label {
+  top: 0;
+  transform: translateY(-55%);
+  font-size: max(1.5rem, calc(22px / var(--hg-zoom, 1)));
+  line-height: 1.15;
+  padding: 0 0.4em;
+  border-radius: 0.3em;
+  white-space: nowrap;
+}
+
+// The sidebar restored after a navigation appears in place instead of sliding in.
+.page.hg-no-anim,
+.page.hg-no-anim * {
+  transition: none !important;
+}

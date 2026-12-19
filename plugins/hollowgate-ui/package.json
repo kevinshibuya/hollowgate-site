@@ -1,0 +1,16 @@
+{
+  "name": "hollowgate-ui",
+  "version": "1.0.0",
+  "description": "Hollowgate site tweaks: a canvas sidebar that stays open, and canvas zoom exposed to CSS",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": { "import": "./dist/index.js" }
+  },
+  "quartz": {
+    "name": "hollowgate-ui",
+    "category": "transformer",
+    "defaultOrder": 95,
+    "defaultEnabled": true
+  }
+}
