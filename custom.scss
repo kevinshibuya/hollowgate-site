@@ -30,15 +30,20 @@
 
 // Group (frame) titles keep a readable size on screen at every zoom. The hollowgate-ui plugin puts
 // the viewport's zoom in --hg-zoom, and a label drawn at 22px / zoom shows as 22px on screen.
-// Zoomed in, the max() keeps it from shrinking below its size at zoom 1.
+// Zoomed in, the max() keeps it from shrinking below its size at zoom 1. A label wraps inside its
+// frame's width and grows upward from the frame's top edge, so neighbouring titles never overlap.
 .canvas-node-group .canvas-group-label {
-  top: 0;
-  transform: translateY(-55%);
-  font-size: max(1.5rem, calc(22px / var(--hg-zoom, 1)));
+  top: auto;
+  bottom: 100%;
+  transform: translateY(0.6em);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  font-size: max(1.5rem, calc(20px / var(--hg-zoom, 1)));
   line-height: 1.15;
-  padding: 0 0.4em;
+  padding: 0 0.3em;
   border-radius: 0.3em;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 // The sidebar restored after a navigation appears in place instead of sliding in.

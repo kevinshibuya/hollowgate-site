@@ -17,7 +17,7 @@ The vault lives in a separate private repository. The Cloudflare Pages project `
 
 - Production branch `ai-staging`; preview deployments off.
 - Build watch paths: include `vault/*`.
-- Build command: `git clone --depth 1 https://github.com/kevinshibuya/hollowgate-site.git /tmp/hollowgate-site && bash /tmp/hollowgate-site/build.sh`
+- Build command: `git clone --depth 1 --branch site https://github.com/kevinshibuya/hollowgate-site.git /tmp/hollowgate-site && bash /tmp/hollowgate-site/build.sh`
 - Build output directory: `_site`
 - Environment variable `NODE_VERSION=22.22.0` (Quartz needs Node 22.22 or newer).
 
