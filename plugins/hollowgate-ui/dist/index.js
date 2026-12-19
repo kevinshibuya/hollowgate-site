@@ -2,8 +2,8 @@
 // 1. The canvas page's left sidebar stays open across navigations (and reloads) until the reader
 //    closes it. Restored only on wide screens, where the sidebar sits beside the canvas; on narrow
 //    screens it covers the page, so it still closes when a link in it is followed.
-// 2. Each canvas viewport carries its zoom as --hg-zoom, so custom.scss can keep group labels at a
-//    readable on-screen size at every zoom.
+// 2. Each canvas viewport carries its zoom as --hg-zoom, and each group label its length as --hg-len,
+//    so custom.scss can keep group labels at a readable on-screen size at every zoom.
 const script = `(() => {
   if (window.__hollowgateUi) return
   window.__hollowgateUi = true
@@ -34,6 +34,9 @@ const script = `(() => {
     for (const viewport of document.querySelectorAll(".canvas-viewport")) {
       if (viewport.dataset.hgZoom) continue
       viewport.dataset.hgZoom = "1"
+      for (const label of viewport.querySelectorAll(".canvas-group-label")) {
+        label.style.setProperty("--hg-len", String(Math.max(8, label.textContent.trim().length)))
+      }
       const sync = () => {
         const m = SCALE.exec(viewport.style.transform)
         const zoom = m ? parseFloat(m[1]) : 1

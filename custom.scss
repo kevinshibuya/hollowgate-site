@@ -32,13 +32,20 @@
 // the viewport's zoom in --hg-zoom, and a label drawn at 22px / zoom shows as 22px on screen.
 // Zoomed in, the max() keeps it from shrinking below its size at zoom 1. A label wraps inside its
 // frame's width and grows upward from the frame's top edge, so neighbouring titles never overlap.
+// The outer min() caps a long title at about three lines of its frame's width (100cqw), using its
+// length in characters (--hg-len, set by the plugin), so it never climbs far into the frame above.
+.canvas-node-group {
+  container-type: inline-size;
+}
 .canvas-node-group .canvas-group-label {
   top: auto;
   bottom: 100%;
-  transform: translateY(0.6em);
+  transform: translateY(0.3em);
+  z-index: 5;
+  pointer-events: none;
   width: max-content;
   max-width: calc(100% - 32px);
-  font-size: max(1.5rem, calc(20px / var(--hg-zoom, 1)));
+  font-size: min(max(1.5rem, calc(20px / var(--hg-zoom, 1))), calc(500cqw / var(--hg-len, 20)));
   line-height: 1.15;
   padding: 0 0.3em;
   border-radius: 0.3em;
