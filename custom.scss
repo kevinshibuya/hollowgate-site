@@ -1,56 +1,489 @@
 @use "./variables.scss" as *;
 
 // Hollowgate site styles. Copied over quartz/styles/custom.scss at build. This file sits outside
-// Quartz's cascade layers, so these rules win over the canvas plugin's.
+// Quartz's cascade layers, so these rules win over the canvas plugin's and Quartz's base styles.
+//
+// Canvases and the notes' Properties block look as they do in Obsidian (desktop, default theme).
+// Every value is Obsidian's, from its app.css; a comment names the Obsidian variable or rule it
+// stands for. The class names Obsidian uses for Properties (metadata-*) and for card labels
+// (canvas-node-label) are written by the hollowgate-ui plugin.
 
-// Canvas cards: larger body text and titles than the plugin's 0.9rem.
-.canvas-node-content {
-  font-size: 1.08rem;
-  line-height: 1.45;
+:root {
+  --ob-background-primary: #ffffff; // --background-primary (--color-base-00)
+  --ob-code-background: #fafafa; // --code-background (--color-base-10)
+  --ob-text-normal: #222222; // --text-normal
+  --ob-text-muted: #5c5c5c; // --text-muted
+  --ob-text-faint: #ababab; // --text-faint, also --canvas-card-label-color
+  --ob-dot: #e4e4e4; // --canvas-dot-pattern (--color-base-30)
+  --ob-link: hsl(258, 88%, 66%); // --text-accent
+  --ob-canvas-color: #c0c0c0; // --canvas-color: cards and edges without a colour
+  --ob-canvas-color-1: #e93147; // --color-red
+  --ob-canvas-color-2: #ec7500; // --color-orange
+  --ob-canvas-color-3: #e0ac00; // --color-yellow
+  --ob-canvas-color-4: #08b94e; // --color-green
+  --ob-canvas-color-5: #00bfbc; // --color-cyan
+  --ob-canvas-color-6: #7852ee; // --color-purple
+  // a group label's text on its colour: white (--text-on-accent) or black (--text-on-accent-inverted)
+  // by Obsidian's rule, (r*299 + g*587 + b*114) / 1000 >= 150 gives black
+  --ob-on-1: white;
+  --ob-on-2: white;
+  --ob-on-3: black;
+  --ob-on-4: white;
+  --ob-on-5: white;
+  --ob-on-6: white;
+  --ob-shadow-stationary: 0px 0.5px 1px 0.5px rgba(0, 0, 0, 0.1); // .canvas-wrapper
+  --ob-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI",
+    "Google Sans Flex", Roboto, "Inter Variable", "Inter", "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", sans-serif; // --font-default
+  --ob-font-monospace: ui-monospace, SFMono-Regular, "Cascadia Mono", "Roboto Mono",
+    "DejaVu Sans Mono", "Liberation Mono", Menlo, Monaco, "Consolas", "Source Code Pro", monospace;
 }
 
-.canvas-node-content h1 {
-  font-size: 2.1rem;
-}
-.canvas-node-content h2 {
-  font-size: 1.7rem;
-}
-.canvas-node-content h3 {
-  font-size: 1.45rem;
+:root[saved-theme="dark"] {
+  --ob-background-primary: #1c1c1c;
+  --ob-code-background: #232323;
+  --ob-text-normal: #dadada;
+  --ob-text-muted: #b3b3b3;
+  --ob-text-faint: #666666;
+  --ob-dot: #333333;
+  --ob-link: hsl(257, 88.9%, 71%); // --color-accent-1
+  --ob-canvas-color: #7e7e7e;
+  --ob-canvas-color-1: #fb464c;
+  --ob-canvas-color-2: #e9973f;
+  --ob-canvas-color-3: #e0de71;
+  --ob-canvas-color-4: #44cf6e;
+  --ob-canvas-color-5: #53dfdd;
+  --ob-canvas-color-6: #a882ff;
+  --ob-on-1: white;
+  --ob-on-2: black;
+  --ob-on-3: black;
+  --ob-on-4: black;
+  --ob-on-5: black;
+  --ob-on-6: black;
 }
 
-.canvas-node-file .canvas-file-label,
-.canvas-node-link .canvas-link-label {
-  font-size: 1.05rem;
+// ---------------------------------------------------------------------------------------------
+// Canvas
+
+// The canvas: Obsidian's background and dot grid (the hollowgate-ui script sizes and moves the
+// grid with the canvas), and its interface font at body size (--font-ui-medium).
+.canvas-container {
+  background-color: var(--ob-background-primary);
+  background-image: radial-gradient(circle at 0.7px 0.7px, var(--ob-dot) 0.7px, transparent 1.2px);
+  font-family: var(--ob-font);
+  font-size: 15px;
+  line-height: 1.3; // --line-height-tight
+  color: var(--ob-text-normal);
 }
 
-.canvas-edge-label {
-  font-size: 1rem;
+// A node's colour: --canvas-color, set per preset by .mod-canvas-color-N.
+.canvas-node {
+  --ob-node-color: var(--ob-canvas-color);
+}
+@for $i from 1 through 6 {
+  .canvas-node.mod-canvas-color-#{$i} {
+    --ob-node-color: var(--ob-canvas-color-#{$i});
+    --ob-node-on: var(--ob-on-#{$i});
+  }
+}
+.canvas-node.is-themed:not(
+    .mod-canvas-color-1,
+    .mod-canvas-color-2,
+    .mod-canvas-color-3,
+    .mod-canvas-color-4,
+    .mod-canvas-color-5,
+    .mod-canvas-color-6
+  ) {
+  --ob-node-color: var(--canvas-node-color);
 }
 
-// Group (frame) titles keep a readable size on screen at every zoom. The hollowgate-ui plugin puts
-// the viewport's zoom in --hg-zoom, and a label drawn at 22px / zoom shows as 22px on screen.
-// Zoomed in, the max() keeps it from shrinking below its size at zoom 1. A label wraps inside its
-// frame's width and grows upward from the frame's top edge, so neighbouring titles never overlap.
-// The outer min() caps a long title at about three lines of its frame's width (100cqw), using its
-// length in characters (--hg-len, set by the plugin), so it never climbs far into the frame above.
+// .canvas-node-container
+.canvas-node {
+  background-color: var(--ob-background-primary);
+  border: 1px solid var(--ob-node-color);
+  border-radius: 8px; // --radius-m
+  box-shadow: var(--ob-shadow-stationary);
+
+  &:hover {
+    box-shadow: var(--ob-shadow-stationary);
+  }
+}
+
+// .canvas-node.is-themed
+.canvas-node.is-themed:not(.canvas-node-group) {
+  border-color: color-mix(in oklch, var(--ob-node-color) 70%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklch, var(--ob-node-color) 70%, transparent),
+    var(--ob-shadow-stationary);
+
+  .canvas-node-content {
+    background-color: color-mix(in oklch, var(--ob-node-color) 7%, transparent);
+  }
+}
+
+// Groups: a transparent container tinted at 7%, its border as a themed card's.
 .canvas-node-group {
-  container-type: inline-size;
+  background-color: color-mix(in oklch, var(--ob-node-color) 7%, transparent);
+  border-style: solid;
+  border-radius: 8px;
+  box-shadow: var(--ob-shadow-stationary);
+
+  &.is-themed {
+    border-color: color-mix(in oklch, var(--ob-node-color) 70%, transparent);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklch, var(--ob-node-color) 70%, transparent),
+      var(--ob-shadow-stationary);
+  }
+
+  &:hover {
+    box-shadow: var(--ob-shadow-stationary);
+  }
+  &.is-themed:hover {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklch, var(--ob-node-color) 70%, transparent),
+      var(--ob-shadow-stationary);
+  }
 }
+
+// .canvas-group-label: above the frame's top-left, one line, scaled by --zoom-multiplier
+// (sqrt(1 / zoom), set by the hollowgate-ui script).
 .canvas-node-group .canvas-group-label {
-  top: auto;
-  bottom: 100%;
-  transform: translateY(0.3em);
-  z-index: 5;
-  pointer-events: none;
-  width: max-content;
-  max-width: calc(100% - 32px);
-  font-size: min(max(1.5rem, calc(20px / var(--hg-zoom, 1))), calc(500cqw / var(--hg-len, 20)));
-  line-height: 1.15;
-  padding: 0 0.3em;
-  border-radius: 0.3em;
-  white-space: normal;
-  overflow-wrap: break-word;
+  position: absolute;
+  left: 0;
+  top: calc(-4px * var(--zoom-multiplier, 1));
+  transform: translateY(-100%) scale(var(--zoom-multiplier, 1));
+  transform-origin: bottom left;
+  max-width: calc(100% / var(--zoom-multiplier, 1));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.5em;
+  font-weight: 400;
+  padding: 4px 8px; // --size-4-1 --size-4-2
+  border-radius: 4px; // --radius-s
+  line-height: 1;
+  color: var(--ob-text-muted);
+  background-color: color-mix(in oklch, var(--ob-node-color) 10%, transparent);
+}
+.canvas-node-group.is-themed .canvas-group-label {
+  background-color: var(--ob-node-color);
+  color: var(--ob-node-on, var(--ob-text-muted));
+
+  &.mod-foreground-light {
+    color: white;
+  }
+  &.mod-foreground-dark {
+    color: black;
+  }
+}
+
+// .canvas-node-label: the filename above a note or image card, faint, one line, scaled like the
+// group label. Quartz's note label stays a link to the note.
+.canvas-node-file .canvas-file-label,
+.canvas-node .canvas-node-label {
+  position: absolute;
+  left: 0;
+  right: auto;
+  bottom: auto;
+  top: calc(-4px * var(--zoom-multiplier, 1));
+  transform: translateY(-100%) scale(var(--zoom-multiplier, 1));
+  transform-origin: bottom left;
+  max-width: calc(100% / var(--zoom-multiplier, 1));
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1em;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ob-text-faint);
+}
+.canvas-node-file .canvas-file-label a {
+  display: inline;
+  color: inherit;
+  font-weight: inherit;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  line-height: inherit;
+
+  &::before {
+    display: none;
+  }
+  &:hover {
+    color: var(--ob-text-muted);
+    text-decoration: none;
+  }
+}
+// .canvas-wrapper.mod-zoomed-out hides card labels; group labels stay
+.canvas-container.hg-zoomed-out {
+  .canvas-file-label,
+  .canvas-node-label {
+    display: none;
+  }
+}
+
+// Image cards: .media-embed, the image centred and filling the card.
+.canvas-node-image {
+  overflow: visible;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    object-fit: contain;
+    border-radius: 7px;
+  }
+}
+
+// Card text: .markdown-preview-view in a card, 16px padding (the side padding and the spacers
+// above and below), --font-text at 16px, line height 1.5.
+.canvas-node-content {
+  padding: 16px;
+  font-family: var(--ob-font);
+  font-size: 16px; // --font-text-size
+  line-height: 1.5; // --line-height-normal
+  color: var(--ob-text-normal);
+
+  p {
+    margin: 1rem 0; // --p-spacing
+  }
+
+  // Quartz wraps each block in a div; the first block starts flush, as Obsidian's sizer does
+  > :first-child,
+  > :first-child > :first-child,
+  .canvas-embed-content > :first-child,
+  .canvas-embed-content > :first-child > :first-child {
+    margin-top: 0;
+  }
+
+  h1 {
+    font-size: 1.618em; // --h1-size
+  }
+  h2 {
+    font-size: 1.462em; // --h2-size
+  }
+  h3 {
+    font-size: 1.318em; // --h3-size
+  }
+
+  strong,
+  b {
+    font-weight: 600; // --bold-weight
+  }
+
+  // .markdown-rendered code
+  code {
+    color: var(--ob-text-normal);
+    font-family: var(--ob-font-monospace);
+    font-size: 0.875em; // --code-size
+    background-color: var(--ob-code-background);
+    border-radius: 4px; // --code-radius
+    border: none;
+    padding: 0.15em 0.3em;
+  }
+}
+.canvas-node-file .canvas-embed-content p {
+  margin: 1rem 0;
+}
+
+// Links in cards and in Properties: .markdown-rendered .internal-link
+.canvas-node-content a,
+.hg-properties a {
+  color: var(--ob-link);
+  font-weight: inherit;
+  text-decoration: underline;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  line-height: inherit;
+
+  // .is-unresolved
+  &.broken {
+    color: var(--ob-link);
+    opacity: 0.7; // --link-unresolved-opacity
+  }
+}
+
+// Edges: --canvas-color, 2px scaled by --zoom-multiplier; arrowheads follow the stroke width.
+.canvas-edges path {
+  stroke-width: calc(2px * var(--zoom-multiplier, 1));
+}
+.canvas-edge path[stroke="var(--darkgray)"] {
+  stroke: var(--ob-canvas-color);
+}
+.canvas-edge marker path[fill="var(--darkgray)"] {
+  fill: var(--ob-canvas-color);
+}
+// .canvas-path-label: 20px (--font-ui-large) on the background colour, centred on the path. The
+// plugin's background box is sized for its own font, so a halo of the background stands in for it.
+.canvas-edge-label-bg {
+  display: none;
+}
+.canvas-edge-label {
+  font-family: var(--ob-font);
+  font-size: calc(20px * var(--zoom-multiplier, 1));
+  line-height: 1.3;
+  fill: var(--ob-text-normal);
+  dominant-baseline: central;
+  transform: translateY(8px);
+  paint-order: stroke;
+  stroke: var(--ob-background-primary);
+  stroke-width: calc(12px * var(--zoom-multiplier, 1));
+  stroke-linejoin: round;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Properties: Obsidian's .metadata-container, on note pages and in canvas cards
+
+.hg-properties {
+  --ob-input-height: 28px; // --metadata-input-height: --font-text-size * 1.75
+  container-type: inline-size;
+  padding: 8px 0; // --metadata-padding
+  margin-block-end: 2rem;
+  color: var(--ob-text-muted);
+  font-family: var(--ob-font);
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: start;
+
+  .metadata-properties-heading {
+    display: inline-block;
+    padding: 4px;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  .metadata-properties-title {
+    font-size: max(13px, 1em); // max(--font-ui-small, 1em)
+    font-weight: 500; // --font-medium
+    color: var(--ob-text-normal);
+  }
+  .metadata-properties {
+    display: flex;
+    flex-direction: column;
+    gap: 3px; // --metadata-gap
+  }
+  .metadata-property {
+    position: relative;
+    display: flex;
+    align-items: start;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .metadata-property-key {
+    display: flex;
+    align-self: stretch;
+    align-items: flex-start;
+    flex-shrink: 0;
+    width: 9em; // --metadata-label-width
+    min-width: 9em;
+  }
+  .metadata-property-icon {
+    display: flex;
+    align-items: center;
+    height: var(--ob-input-height);
+    padding: 4px 0;
+    box-sizing: border-box;
+    color: var(--ob-text-muted); // --icon-color
+
+    &::before {
+      content: "\200b";
+      width: 4px;
+    }
+    svg {
+      width: 16px; // --icon-m
+      height: 16px;
+      stroke-width: 2px;
+    }
+  }
+  .metadata-property-key-input {
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+    height: var(--ob-input-height);
+    padding: 4px 8px; // --metadata-input-padding
+    box-sizing: border-box;
+    font-size: 0.875em; // --metadata-label-font-size
+    color: var(--ob-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .metadata-property-value {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 4px;
+    align-items: center;
+    align-self: stretch;
+    overflow: hidden;
+    min-height: var(--ob-input-height);
+  }
+  .metadata-input-longtext,
+  .metadata-input-text,
+  .metadata-input-number {
+    flex-grow: 1;
+    padding: 4px 8px;
+    font-size: 0.875em; // --metadata-input-font-size
+    color: var(--ob-text-normal);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .metadata-input-longtext {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3; // --metadata-input-longtext-lines
+    overflow: hidden;
+
+    &.mod-empty {
+      color: var(--ob-text-faint); // --input-placeholder-color
+    }
+  }
+  .metadata-input-checkbox {
+    margin: 0 8px;
+  }
+  .multi-select-container {
+    display: inline-flex;
+    flex-wrap: wrap;
+    flex: 1 1 auto;
+    gap: 6px; // --size-2-3
+    align-items: center;
+    min-height: var(--ob-input-height);
+    padding: 4px 8px;
+    box-sizing: border-box;
+  }
+  .multi-select-pill {
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+    font-size: 0.875em;
+    line-height: 1.3; // --line-height-tight
+    color: var(--ob-text-normal);
+  }
+  .multi-select-pill-content {
+    word-break: break-word;
+    overflow: hidden;
+  }
+
+  @container (width < 250px) {
+    .metadata-property {
+      flex-wrap: wrap;
+    }
+    .metadata-property-key {
+      width: 100%;
+    }
+    .metadata-property-value {
+      padding-inline-start: 20px;
+    }
+  }
+}
+
+// Obsidian hides Properties in an inline embed (![[note]]); hover previews keep them.
+.transclude .hg-properties {
+  display: none;
 }
 
 // The sidebar restored after a navigation appears in place instead of sliding in.

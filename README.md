@@ -9,8 +9,8 @@ The vault lives in a separate private repository. The Cloudflare Pages project `
 | `build.sh` | Fetches Quartz at a pinned commit, copies `vault/` in, builds into `_site/` |
 | `quartz.config.yaml` | Site settings over Quartz's defaults |
 | `index.md` | The home page |
-| `custom.scss` | Larger canvas text; group labels that stay readable at any zoom |
-| `plugins/hollowgate-ui/` | A local Quartz plugin: the canvas sidebar stays open across pages, and the canvas zoom is exposed to CSS |
+| `custom.scss` | Canvases and the notes' Properties block in Obsidian's look, light and dark; every value is Obsidian's own, from its `app.css` |
+| `plugins/hollowgate-ui/` | A local Quartz plugin: a Properties block on every note (and so on canvas cards), filename labels on image cards, Obsidian's preset colours per theme, Obsidian's zoom scaling and dot grid, and a canvas sidebar that stays open across pages |
 | `_headers` | `X-Robots-Tag: noindex` on every page |
 
 ## Cloudflare Pages settings

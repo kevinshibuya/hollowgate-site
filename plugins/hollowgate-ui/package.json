@@ -1,7 +1,7 @@
 {
   "name": "hollowgate-ui",
   "version": "1.0.0",
-  "description": "Hollowgate site tweaks: a canvas sidebar that stays open, and canvas zoom exposed to CSS",
+  "description": "Hollowgate site tweaks: Obsidian's Properties and canvas look, and a canvas sidebar that stays open",
   "private": true,
   "type": "module",
   "exports": {
