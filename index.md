@@ -10,7 +10,7 @@ This site is the project's notebook, published as-is. It is read-only and refres
 - [[wiki/overview|The game on one page]]
 - [[wiki/Everything in the game|Everything in the game]]: every person, place, item and rule, one line each.
 - [[evolution/interface-evolution|The interface, round by round]]: every screen of the game, version beside version.
-- [[storyboard/index.canvas|The storyboard]]: the core loop and one board per area. Drag to pan, scroll to zoom.
+- [[storyboard/index.canvas|The storyboard]]: the core loop and one board per area. Drag to move a board. To zoom, pinch, or hold Ctrl (Cmd on a Mac) and scroll.
 - [[wiki/glossary|Glossary]]: the game's words.
 - [[wiki/decisions/index|Decisions]], [[wiki/entities/index|people, places and things]], [[wiki/concepts/index|concepts]]
 
