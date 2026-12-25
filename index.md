@@ -1,24 +1,28 @@
 ---
 title: Hollowgate
 ---
+
 Hollowgate is a Roblox extraction game in the making. Players gear up in the town of Lanternrest, walk out through one of four open gates into a ring maze rebuilt every ten minutes, and carry their loot home before their lamp burns out.
 
-This site is the project's notebook, published as-is. It is read-only and refreshed from the project as work lands.
+## The eight canvases
 
-## Where to start
+- [[Start.canvas|Start]] shows the published version, recent changes and doors to the other seven. Begin here.
+- [[A trip.canvas|A trip]] follows a player from joining to coming home.
+- [[Town.canvas|Town]] shows where to go in town.
+- [[Maze.canvas|Maze]] covers the four depths, creatures, bosses, the night and the Maw.
+- [[Finds.canvas|Finds]] shows what to catch, gather, make and wear.
+- [[Story.canvas|Story]] shows what happens in the story and where.
+- [[Interface.canvas|Interface]] compares versions of every screen side by side, with the judges' grades.
+- [[Ideas.canvas|Ideas]] holds unbuilt ideas, questions waiting for your answer and paintings.
 
-- [[wiki/overview|The game on one page]]
-- [[wiki/Everything in the game|Everything in the game]]: every person, place, item and rule, one line each.
-- [[evolution/interface-evolution|The interface, round by round]]: every screen of the game, version beside version.
-- [[storyboard/index.canvas|The storyboard]]: the core loop and one board per area. Drag to move a board. To zoom, pinch, or hold Ctrl (Cmd on a Mac) and scroll.
-- [[wiki/glossary|Glossary]]: the game's words.
-- [[wiki/decisions/index|Decisions]], [[wiki/entities/index|people, places and things]], [[wiki/concepts/index|concepts]]
+## How to read a canvas
 
-The **graph** in the sidebar shows how pages connect. Use **search** to find anything.
+Each canvas gives its game version and the date it last changed.
 
-## How the notebook is organised
+- **Green frame** means the picture shows the published version.
+- **Orange frame** means the picture is older.
+- **Purple frame** marks a painting, not the game.
 
-- **wiki/**: what the project has learned and decided, cross-linked.
-- **storyboard/**: frames and reference images, laid out on boards.
-- **evolution/**: pictures of every screen in every round of work on the interface.
-- **raw/**: sources nobody edits: the owner's notes, research, briefs and inventories.
+Drag to move. To zoom, pinch or hold Ctrl (Cmd on a Mac) and scroll.
+
+This read-only site refreshes when work lands. The other sidebar pages are for the agents building the game. See [[wiki/glossary|the glossary]] for game terms.
